@@ -1,0 +1,6 @@
+{
+  "name": "Spreetail",
+  "description": "Group expense management, multi-method splitting, intelligent debt simplification, real-time chat, and financial analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
