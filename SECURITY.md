@@ -7,6 +7,7 @@
 - **Schema Hardening**: Every `create` uses `hasAll` + `hasOnly`, and every `update` wraps named action branches with `isValid[Entity](incoming())` and `affectedKeys().hasOnly(...)`.
 - **Financial Safety**: Positive integer `amountMinor` enforced by rules, server timestamps (`request.time`), immutable `/activities`, and terminal state locking on settlements.
 - **Static Rules Check**: Linted with `@firebase/eslint-plugin-security-rules` (zero errors/warnings).
+- **Config & Key Hygiene**: `firebase-applet-config.json` is listed in `.gitignore`, with placeholder templates in `firebase-applet-config.example.json` and `.env.example` (`VITE_FIREBASE_*`). Note that Firebase web `apiKey` values are public client identifiers shipped in browser bundles (not private server secrets); actual data protection is enforced by `firestore.rules` and should be reinforced in Google Cloud Console with HTTP referrer restrictions, API restrictions (`Identity Toolkit API`, `Cloud Firestore API`, `Token Service API`), and key rotation if the config file was ever committed publicly.
 
 ## Django Backend (`/backend/`)
 - **JWT Security**: Short-lived access tokens (15m), refresh rotation, and token blacklisting on logout.

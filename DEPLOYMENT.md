@@ -3,7 +3,8 @@
 ## 1. Frontend (Vercel)
 1. Import repository in Vercel (root directory `/`).
 2. Build command: `npm run build` · Output directory: `dist`.
-3. Set `VITE_API_BASE_URL` if pointing to the self-hosted Django API.
+3. Set `VITE_FIREBASE_*` environment variables (matching `.env.example`) for the Firebase client, or `VITE_API_BASE_URL` if pointing to the self-hosted Django API.
+4. Keep `firebase-applet-config.json` out of version control (it is gitignored; use `firebase-applet-config.example.json` as reference).
 
 ## 2. Database (Neon PostgreSQL)
 1. Provision a PostgreSQL 16 project on Neon.

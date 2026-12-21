@@ -10,11 +10,88 @@ import {
   doc,
   getDocFromServer,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+interface FirebaseAppletConfig {
+  projectId: string;
+  appId: string;
+  apiKey: string;
+  authDomain: string;
+  firestoreDatabaseId: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  measurementId?: string;
+}
+
+// Prefer VITE_FIREBASE_* env vars; fall back to the gitignored local firebase-applet-config.json
+// using import.meta.glob so fresh checkouts without the local file still compile cleanly.
+const localConfigModules = import.meta.glob<{
+  default: Partial<FirebaseAppletConfig>;
+}>('../../firebase-applet-config.json', { eager: true });
+const localConfig: Partial<FirebaseAppletConfig> =
+  Object.values(localConfigModules)[0]?.default ?? {};
+
+function resolveConfigValue(
+  envValue: string | undefined,
+  fileValue: string | undefined,
+): string {
+  const trimmedEnv = envValue?.trim();
+  if (trimmedEnv) {
+    return trimmedEnv;
+  }
+  return fileValue?.trim() ?? '';
+}
+
+const firebaseConfig: FirebaseAppletConfig = {
+  apiKey: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_API_KEY,
+    localConfig.apiKey,
+  ),
+  authDomain: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    localConfig.authDomain,
+  ),
+  projectId: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    localConfig.projectId,
+  ),
+  storageBucket: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    localConfig.storageBucket,
+  ),
+  messagingSenderId: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    localConfig.messagingSenderId,
+  ),
+  appId: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_APP_ID,
+    localConfig.appId,
+  ),
+  firestoreDatabaseId: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID,
+    localConfig.firestoreDatabaseId,
+  ),
+  measurementId: resolveConfigValue(
+    import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+    localConfig.measurementId,
+  ),
+};
+
+const requiredKeys: (keyof FirebaseAppletConfig)[] = [
+  'apiKey',
+  'authDomain',
+  'projectId',
+  'appId',
+  'firestoreDatabaseId',
+];
+const missingKeys = requiredKeys.filter((key) => !firebaseConfig[key]);
+if (missingKeys.length > 0) {
+  throw new Error(
+    `Missing Firebase configuration (${missingKeys.join(', ')}). Set VITE_FIREBASE_* environment variables or provide a local firebase-applet-config.json.`,
+  );
+}
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-// CRITICAL: Explicitly pass firestoreDatabaseId from firebase-applet-config.json
+// CRITICAL: Explicitly pass firestoreDatabaseId from env or firebase-applet-config.json
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const googleAuthProvider = new GoogleAuthProvider();
 googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
