@@ -1,5 +1,4 @@
 """Pytest-Django API integration tests covering auth, groups, expenses, settlements, and security."""
-from decimal import Decimal
 import pytest
 from rest_framework.test import APIClient
 from apps.accounts.models import User

@@ -10,11 +10,17 @@ Group expense management, multi-method splitting, intelligent debt simplificatio
 - **Tests** — `tests/financialEngines.test.ts` (TypeScript minor-unit & simplifier assertions), `backend/tests/test_debt_simplifier.py`, `backend/tests/test_expense_calculator.py`, and `backend/tests/test_api_integration.py`.
 
 ## Running the Frontend Locally
+1. Copy `.env.example` to `.env` and fill in your `VITE_FIREBASE_*` values (or copy `firebase-applet-config.example.json` to the gitignored `firebase-applet-config.json`).
+   - Environment variables take precedence over `firebase-applet-config.json`.
+   - Note: Firebase web API keys are public client identifiers; enforce access using `firestore.rules` and Google Cloud Console HTTP referrer/API restrictions.
+2. Install dependencies, run the app, and execute checks:
 ```bash
 npm install
 npm run dev
 npm run lint
 npx tsx tests/financialEngines.test.ts
+npx eslint firestore.rules
+npm run build
 ```
 
 ## Running the Django Backend Stack via Docker Compose

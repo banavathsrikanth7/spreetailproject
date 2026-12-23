@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from decimal import Decimal
 from django.core.cache import cache
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response

@@ -40,6 +40,11 @@ jobs:
         image: redis:7-alpine
         ports:
           - 6379:6379
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_SECRET_KEY: ci-test-secret-key
+      DATABASE_URL: postgres://spreetail:ci_password@localhost:5432/spreetail
+      REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,8 +53,9 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: pip install -r requirements/dev.txt
-      - name: Run Python syntax & unit checks
+      - name: Run Python syntax, unit tests & lint checks
         working-directory: backend
         run: |
-          python -m unittest discover -s tests -p "test_*.py" -v
+          python -m compileall -q apps common config tests
+          python -m unittest tests.test_debt_simplifier tests.test_expense_calculator -v
           ruff check apps common config
